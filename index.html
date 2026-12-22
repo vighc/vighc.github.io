@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vighneshwara C · Senior Data Engineer</title>
+<meta name="description" content="Senior Data Engineer · GCP, BigQuery, Spark, Airflow, GenAI. 5+ years building petabyte-scale pipelines.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a href="#top" class="logo">vc<span>.</span>pipeline</a>
+  <nav aria-label="Sections">
+    <a href="#pipeline">Pipeline</a>
+    <a href="#warehouse">Warehouse</a>
+    <a href="#experience">Experience</a>
+    <a href="#stack">Stack</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="nav-r">
+    <a class="dl" href="Vighnesh_Data_Engineer.pdf" download title="Download resume (PDF)"><span aria-hidden="true">↓</span> Resume</a>
+    <button class="icon" id="keysBtn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    <button class="icon" id="theme" aria-label="Toggle theme" title="Toggle theme (T)">◐</button>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <p class="tag">// senior data engineer · bengaluru</p>
+  <h1>Vighneshwara <span class="grad">C</span></h1>
+  <p class="lead">I build scalable batch &amp; streaming pipelines and cloud warehouses on <b>GCP</b>, and apply <b>agentic AI</b> to make data answer for itself.</p>
+  <div class="terminal" id="console">
+    <div class="bar"><i></i><i></i><i></i><span>bigquery — about_me.sql</span><span class="hint kbd-hint">press <kbd>/</kbd> to query</span></div>
+    <div class="out" id="out" aria-live="polite"></div>
+    <form class="prompt" id="prompt" autocomplete="off">
+      <label for="q">bq&gt;</label>
+      <input id="q" spellcheck="false" autocapitalize="off" placeholder="Type SQL or HELP, then Enter" aria-label="SQL query">
+    </form>
+    <div class="presets" id="presets" aria-label="Example queries"></div>
+  </div>
+</section>
+
+<section class="metrics reveal">
+  <div><b data-n="5" data-s="+">0</b><span>years in data eng.</span></div>
+  <div><b data-n="10" data-s="+ TB">0</b><span>Spark ETL per day</span></div>
+  <div><b data-n="500" data-s="+">0</b><span>ingestion workflows automated</span></div>
+  <div><b data-n="99.9" data-s="%" data-d="1">0</b><span>pipeline availability</span></div>
+  <div><b data-n="2200" data-s="">0</b><span>stores in Merch360</span></div>
+  <div><b data-n="3" data-s="×">0</b><span>GCP certified</span></div>
+</section>
+
+<section id="pipeline" class="reveal">
+  <h2><span>01</span> How I think about pipelines</h2>
+  <p class="sub">Click a stage to see what I've done there, or run the pipeline end to end.</p>
+  <div class="pipe-ctrl">
+    <button class="btn primary sm" id="runBtn">▶ Run pipeline</button>
+    <label class="toggle"><input type="checkbox" id="badRecord"><span>Inject a bad record</span></label>
+    <span class="muted">simulation<span class="kbd-hint"> · <kbd>R</kbd> to run</span></span>
+  </div>
+  <div class="flow" id="flow" role="tablist" aria-label="Pipeline stages">
+    <button class="node active" role="tab" data-k="ingest"><em>⇣</em>Ingest</button>
+    <i class="edge"><b class="pkt"></b></i>
+    <button class="node" role="tab" data-k="process"><em>⚙</em>Process</button>
+    <i class="edge"><b class="pkt"></b></i>
+    <button class="node" role="tab" data-k="store"><em>▤</em>Model &amp; Store</button>
+    <i class="edge"><b class="pkt"></b></i>
+    <button class="node" role="tab" data-k="orch"><em>⟳</em>Orchestrate</button>
+    <i class="edge"><b class="pkt"></b></i>
+    <button class="node" role="tab" data-k="serve"><em>◔</em>Serve</button>
+  </div>
+  <div class="runlog" id="runlog" aria-live="polite"></div>
+  <div class="panel" id="flowPanel"></div>
+</section>
+
+<section id="warehouse" class="reveal">
+  <h2><span>02</span> Merch360 · layered warehouse</h2>
+  <p class="sub">Albertsons · BigQuery · store × product × day grain · ~2,200 stores · 250K+ products</p>
+  <div class="layers">
+    <button class="layer l1" data-k="raw"><b>Raw</b><small>as-landed sources</small></button>
+    <button class="layer l2" data-k="cur"><b>Curated</b><small>cleaned &amp; conformed</small></button>
+    <button class="layer l3" data-k="cost"><b>Cost Attribution</b><small>allocation logic</small></button>
+    <button class="layer l4" data-k="gold"><b>Gold</b><small>reporting-ready</small></button>
+  </div>
+  <div class="lineage">
+    <p class="lin-hint">Data lineage · click any node to trace it upstream and downstream</p>
+    <svg id="lin" viewBox="0 -26 1000 356" role="group" aria-label="Merch360 data lineage graph"></svg>
+  </div>
+  <div class="panel" id="layerPanel"></div>
+</section>
+
+<section id="experience" class="reveal">
+  <h2><span>03</span> Experience</h2>
+  <div class="tabs" role="tablist" aria-label="Employers">
+    <button class="tab active" role="tab" data-k="alb">Albertsons</button>
+    <button class="tab" role="tab" data-k="rk">Riskonnect</button>
+    <button class="tab" role="tab" data-k="tcs">TCS</button>
+  </div>
+  <div class="panel job" id="jobPanel" role="tabpanel"></div>
+</section>
+
+<section id="stack" class="reveal">
+  <h2><span>04</span> Stack</h2>
+  <div class="stack-bar">
+    <div class="chips" id="chipFilters"></div>
+    <input id="toolSearch" type="search" placeholder="Filter tools…" aria-label="Filter tools">
+    <span class="muted" id="toolCount"></span>
+  </div>
+  <div class="grid" id="chipGrid"></div>
+</section>
+
+<section id="more" class="reveal">
+  <h2><span>05</span> Credentials &amp; recognition</h2>
+  <div class="cards">
+    <article><h3>Certifications</h3><ul>
+      <li>Google Cloud · Professional Data Engineer</li>
+      <li>Google Cloud · Professional Database Engineer</li>
+      <li>Google Cloud · Associate Cloud Engineer</li></ul></article>
+    <article><h3>Awards</h3><ul>
+      <li><b>ACI Recognition</b> · timely Data Mesh metrics delivery</li>
+      <li><b>RK Spotlight</b> · ETL from POC to production on schedule</li>
+      <li><b>Employee of the Month</b> · multiple times at TCS</li></ul></article>
+    <article><h3>Leadership &amp; research</h3><ul>
+      <li>Mentored 2 associate data engineers</li>
+      <li>Led 100+ students as Design club head</li>
+      <li>Research paper: robot motion control with OpenPose</li></ul></article>
+  </div>
+</section>
+
+<section id="contact" class="reveal">
+  <h2><span>06</span> Let's connect</h2>
+  <div class="contact">
+    <a href="mailto:vighneshbhatchanila@gmail.com">✉ vighneshbhatchanila@gmail.com</a>
+    <a href="https://linkedin.com/in/vighc" target="_blank" rel="noopener">in linkedin.com/in/vighc</a>
+    <a href="tel:+919483020518">☎ +91 94830 20518</a>
+  </div>
+</section>
+</main>
+<footer>© <span id="yr"></span> Vighneshwara C · built as a pipeline, served from GitHub Pages<span class="kbd-hint"> · press <kbd>?</kbd> for shortcuts</span></footer>
+
+<dialog id="keys" aria-labelledby="keysTitle">
+  <h3 id="keysTitle">Keyboard shortcuts</h3>
+  <dl class="keys">
+    <div><dt><kbd>/</kbd></dt><dd>Focus the SQL console</dd></div>
+    <div><dt><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></dt><dd>Jump to a section · back to top</dd></div>
+    <div><dt><kbd>J</kbd> / <kbd>K</kbd></dt><dd>Next / previous section</dd></div>
+    <div><dt><kbd>R</kbd></dt><dd>Run the pipeline</dd></div>
+    <div><dt><kbd>T</kbd></dt><dd>Toggle theme</dd></div>
+    <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move between stages, layers, tabs, filters</dd></div>
+    <div><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>Walk the lineage graph</dd></div>
+    <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Query history (in the console)</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>L</kbd></dt><dd>Clear the console</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Close this · leave the console</dd></div>
+  </dl>
+  <form method="dialog"><button class="btn sm">Close</button></form>
+</dialog>
+
+<script src="sql.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
