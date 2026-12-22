@@ -16,6 +16,7 @@
   <nav aria-label="Sections">
     <a href="#pipeline">Pipeline</a>
     <a href="#warehouse">Warehouse</a>
+    <a href="#agent">AI Agent</a>
     <a href="#experience">Experience</a>
     <a href="#stack">Stack</a>
     <a href="#contact">Contact</a>
@@ -91,8 +92,35 @@
   <div class="panel" id="layerPanel"></div>
 </section>
 
+<section id="agent" class="reveal">
+  <h2><span>03</span> Store Intelligence · AI agent</h2>
+  <p class="sub">GenAI conversational analytics at Albertsons: a LangGraph agent on GKE that explains <em>why</em> a number changed. Pick a question and watch it work.</p>
+  <div class="agent">
+    <div class="chat">
+      <div class="chat-head"><span class="live-dot"></span>Store Intelligence<button type="button" class="replay" id="replay" aria-label="Replay demo" title="Replay demo">▶</button><span class="demo-tag">demo · illustrative data</span></div>
+      <div class="msgs" id="msgs" aria-live="polite">
+        <p class="msgs-empty">Ask the agent a question ↓</p>
+      </div>
+      <div class="asks" id="asks" aria-label="Example questions"></div>
+    </div>
+    <div class="brain">
+      <div class="ag" id="agentGraph" aria-label="Agent architecture"></div>
+      <div class="trace">
+        <h4>Trace <span>LangSmith-style · simulated timings</span></h4>
+        <ol id="trace"><li class="trace-empty">Waiting for a question…</li></ol>
+      </div>
+    </div>
+  </div>
+  <div class="facts">
+    <article><h3>RAG root-cause engine</h3><p>Combines BigQuery Graph, Confluence and web signals (store closures, holidays, equipment failures, demand trends) into grounded, data-backed explanations. Investigation time: days → minutes.</p></article>
+    <article><h3>BigQuery Graph</h3><p>Property models linking stores, products, equipment and cost drivers, giving analytics and AI agents multi-hop context from structured data.</p></article>
+    <article><h3>What-if simulations</h3><p>Pricing and promotion planning: test whether sales uplift outweighs labor, transportation, packaging and loss costs.</p></article>
+    <article><h3>LLMOps</h3><p>Portkey LLM gateway, agent tool gating, LangSmith tracing, a custom evaluation harness that validates outputs, and GitHub Actions CI/CD to GKE.</p></article>
+  </div>
+</section>
+
 <section id="experience" class="reveal">
-  <h2><span>03</span> Experience</h2>
+  <h2><span>04</span> Experience</h2>
   <div class="tabs" role="tablist" aria-label="Employers">
     <button class="tab active" role="tab" data-k="alb">Albertsons</button>
     <button class="tab" role="tab" data-k="rk">Riskonnect</button>
@@ -102,7 +130,7 @@
 </section>
 
 <section id="stack" class="reveal">
-  <h2><span>04</span> Stack</h2>
+  <h2><span>05</span> Stack</h2>
   <div class="stack-bar">
     <div class="chips" id="chipFilters"></div>
     <input id="toolSearch" type="search" placeholder="Filter tools…" aria-label="Filter tools">
@@ -112,7 +140,7 @@
 </section>
 
 <section id="more" class="reveal">
-  <h2><span>05</span> Credentials &amp; recognition</h2>
+  <h2><span>06</span> Credentials &amp; recognition</h2>
   <div class="cards">
     <article><h3>Certifications</h3><ul>
       <li>Google Cloud · Professional Data Engineer</li>
@@ -130,7 +158,7 @@
 </section>
 
 <section id="contact" class="reveal">
-  <h2><span>06</span> Let's connect</h2>
+  <h2><span>07</span> Let's connect</h2>
   <div class="contact">
     <a href="mailto:vighneshbhatchanila@gmail.com">✉ vighneshbhatchanila@gmail.com</a>
     <a href="https://linkedin.com/in/vighc" target="_blank" rel="noopener">in linkedin.com/in/vighc</a>
@@ -144,7 +172,7 @@
   <h3 id="keysTitle">Keyboard shortcuts</h3>
   <dl class="keys">
     <div><dt><kbd>/</kbd></dt><dd>Focus the SQL console</dd></div>
-    <div><dt><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></dt><dd>Jump to a section · back to top</dd></div>
+    <div><dt><kbd>1</kbd>–<kbd>7</kbd> · <kbd>0</kbd></dt><dd>Jump to a section · back to top</dd></div>
     <div><dt><kbd>J</kbd> / <kbd>K</kbd></dt><dd>Next / previous section</dd></div>
     <div><dt><kbd>R</kbd></dt><dd>Run the pipeline</dd></div>
     <div><dt><kbd>T</kbd></dt><dd>Toggle theme</dd></div>

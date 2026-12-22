@@ -47,7 +47,11 @@
       cols: ['name', 'company', 'summary'],
       rows: [
         ['Merch360', 'Albertsons', 'BigQuery warehouse, Raw → Curated → Cost Attribution → Gold, at store × product × day grain; processing cut from 5h to 30min'],
-        ['Store Intelligence', 'Albertsons', 'GenAI conversational analytics pilot: LangGraph agent on GKE, RAG over BigQuery Graph and Confluence, Portkey, LangSmith'],
+        ['Store Intelligence', 'Albertsons', 'GenAI conversational analytics: LangGraph agent on GKE with a React UI that answers why values changed'],
+        ['RAG root-cause engine', 'Albertsons', 'BigQuery Graph + Confluence + web signals, LLM via Portkey; investigation time days → minutes'],
+        ['BigQuery Graph models', 'Albertsons', 'Property models linking stores, products, equipment and cost drivers for multi-hop context'],
+        ['What-if simulations', 'Albertsons', 'Promotion planning: does sales uplift outweigh labor, transportation, packaging and loss costs'],
+        ['LLMOps', 'Albertsons', 'Portkey gateway, agent tool gating, LangSmith tracing, evaluation harness, GitHub Actions CI/CD to GKE'],
         ['4-week ML forecasts', 'Albertsons', 'Sales and margin forecasts in BigQuery with margin-at-risk alerts'],
         ['Salesforce real-time sync', 'Riskonnect', 'Streaming pipelines serving Looker and Tableau to 100+ stakeholders at 99.5% SLA'],
         ['Oracle → GCP migration', 'TCS', 'Large-scale migration for British Telecom; infrastructure cost −20%']

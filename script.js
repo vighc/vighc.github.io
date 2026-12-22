@@ -321,6 +321,144 @@ selectLn('raw');
 // switch graph layout when crossing the phone breakpoint (rotation, resize), keeping the selection
 tallMQ.addEventListener('change', () => { renderLineage(); selectLn(selectedLn); });
 
+/* ---------- Store Intelligence agent demo ----------
+   Architecture and capabilities are from the resume. The example questions,
+   answers and trace timings are illustrative, and labelled as such on the page. */
+const AG = {
+  ui: ['React UI', 'chat front end'],
+  agent: ['LangGraph agent', 'on GKE'],
+  graph: ['BigQuery Graph', 'multi-hop context'],
+  confluence: ['Confluence', 'RAG'],
+  web: ['Web signals', 'closures · holidays · equipment · demand'],
+  whatif: ['What-if', 'simulation'],
+  llm: ['Portkey → LLM', 'gateway'],
+  eval: ['Eval harness', 'validates output']
+};
+const AG_ROWS = [['ui'], ['agent'], ['graph', 'confluence', 'web', 'whatif'], ['llm'], ['eval']];
+const SCENARIOS = [
+  {
+    q: 'Why did margin drop at this store last week?',
+    tools: ['graph', 'confluence', 'web'],
+    steps: [
+      ['agent', 'plan', 'Planning: root-cause question → graph, docs and web signals', 180],
+      ['agent', 'tool gate', 'Tool gating: bq_graph · confluence_rag · web_signals allowed', 20],
+      ['graph', 'bq_graph', 'BigQuery Graph: store → equipment → category → cost drivers', 640],
+      ['confluence', 'confluence', 'Confluence RAG: margin and shrink definitions', 410],
+      ['web', 'web_signals', 'Web signals: closures · holidays · equipment failures · demand', 520],
+      ['llm', 'llm', 'Portkey → LLM: grounded explanation from the evidence', 1450],
+      ['eval', 'eval', 'Evaluation harness: answer checked against the data', 260]
+    ],
+    a: 'Margin fell mainly because shrink rose in the frozen category. An equipment-failure signal for the store lines up with the spike in loss, while labor and transportation costs stayed flat.',
+    src: ['BigQuery Graph · store → equipment', 'Web signal · equipment failure', 'Confluence · shrink definition']
+  },
+  {
+    q: 'Why are sales down across the region this week?',
+    tools: ['graph', 'confluence', 'web'],
+    steps: [
+      ['agent', 'plan', 'Planning: regional sales change → graph and web signals', 170],
+      ['agent', 'tool gate', 'Tool gating: bq_graph · web_signals · confluence_rag allowed', 20],
+      ['graph', 'bq_graph', 'BigQuery Graph: region → stores → products', 580],
+      ['web', 'web_signals', 'Web signals: store closures, holiday calendar, demand trend', 610],
+      ['confluence', 'confluence', 'Confluence RAG: sales metric definition', 380],
+      ['llm', 'llm', 'Portkey → LLM: grounded explanation from the evidence', 1380],
+      ['eval', 'eval', 'Evaluation harness: answer checked against the data', 240]
+    ],
+    a: 'Most of the dip comes from two temporary store closures and a public holiday during the week. The underlying demand trend is steady, so nothing beyond the closures needs action.',
+    src: ['Web signal · store closures', 'Web signal · holiday calendar', 'BigQuery Graph · region → stores']
+  },
+  {
+    q: 'Will a promotion on this product pay off?',
+    tools: ['graph', 'whatif'],
+    steps: [
+      ['agent', 'plan', 'Planning: promotion decision → cost drivers and what-if simulation', 190],
+      ['agent', 'tool gate', 'Tool gating: bq_graph · whatif_sim allowed', 20],
+      ['graph', 'bq_graph', 'BigQuery Graph: product → labor, transport, packaging, loss', 560],
+      ['whatif', 'whatif_sim', 'What-if: does sales uplift outweigh the added costs?', 900],
+      ['llm', 'llm', 'Portkey → LLM: recommendation from the simulation', 1290],
+      ['eval', 'eval', 'Evaluation harness: numbers checked against the simulation', 250]
+    ],
+    a: 'The projected sales uplift covers the extra transportation and packaging cost, but the added labor and expected loss push net margin slightly negative. As configured, the promotion is not worth running.',
+    src: ['What-if simulation · uplift vs cost', 'BigQuery Graph · product → cost drivers']
+  }
+];
+
+const agGraph = $('#agentGraph'), msgs = $('#msgs'), asks = $('#asks'), traceList = $('#trace');
+agGraph.innerHTML = AG_ROWS.map((row, i) =>
+  (i ? `<i class="ag-link" data-after="${AG_ROWS[i - 1].join(',')}"></i>` : '') +
+  `<div class="ag-row${row.length > 1 ? ' tools' : ''}">${row.map(id =>
+    `<div class="ag-n" data-id="${id}">${AG[id][0]}<small>${AG[id][1]}</small></div>`).join('')}</div>`
+).join('');
+asks.innerHTML = SCENARIOS.map((s, i) => `<button type="button" data-i="${i}">${s.q}</button>`).join('');
+
+const agNode = id => $(`.ag-n[data-id="${id}"]`, agGraph);
+function agLight(id) {
+  $$('.ag-n.now', agGraph).forEach(n => n.classList.remove('now'));
+  const n = agNode(id); n.classList.add('on', 'now');
+  // light the connector that leads into this node's row
+  $$('.ag-link', agGraph).forEach(l => {
+    const next = l.nextElementSibling;
+    if (next && next.querySelector(`[data-id="${id}"]`)) l.classList.add('on');
+  });
+}
+function addMsg(cls, html) {
+  const m = document.createElement('div');
+  m.className = 'bubble ' + cls; m.innerHTML = html;
+  msgs.append(m); msgs.scrollTop = msgs.scrollHeight; return m;
+}
+let agentBusy = false, lastAsked = 0;
+const replayBtn = $('#replay');
+async function askAgent(i) {
+  if (agentBusy) return;
+  agentBusy = true; lastAsked = i; replayBtn.disabled = true;
+  const sc = SCENARIOS[i];
+  $$('button', asks).forEach((b, j) => { b.disabled = true; b.classList.toggle('on', j === i); });
+  msgs.innerHTML = ''; traceList.innerHTML = '';
+  $$('.ag-n', agGraph).forEach(n => {
+    n.classList.remove('on', 'now');
+    n.classList.toggle('off', AG_ROWS[2].includes(n.dataset.id) && !sc.tools.includes(n.dataset.id));
+  });
+  $$('.ag-link', agGraph).forEach(l => l.classList.remove('on'));
+
+  addMsg('user', esc(sc.q));
+  agLight('ui');
+  await sleep(350);
+  const bot = addMsg('bot', '<span class="thinking"><b></b><b></b><b></b><span></span></span>');
+  const status = $('.thinking span', bot);
+  const total = sc.steps.reduce((s, st) => s + st[3], 0);
+  let t = 0;
+  for (const [node, name, label, ms] of sc.steps) {
+    agLight(node);
+    status.textContent = label;
+    const li = document.createElement('li');
+    li.className = 'span' + (node === 'eval' ? ' ok' : '');
+    li.innerHTML = `<span class="sp">${name}</span><span class="bar"><i style="left:${(t / total * 100).toFixed(1)}%;width:${Math.max(ms / total * 100, 1.5).toFixed(1)}%"></i></span><span class="ms">${ms} ms</span>`;
+    traceList.append(li);
+    t += ms;
+    await sleep(Math.min(300 + ms * 0.35, 900));
+  }
+  // stream the answer in, like the real UI
+  bot.innerHTML = '<p class="ans"></p>';
+  const ans = $('.ans', bot);
+  if (RM) ans.textContent = sc.a;
+  else for (let k = 0; k <= sc.a.length; k += 3) { ans.textContent = sc.a.slice(0, k); msgs.scrollTop = msgs.scrollHeight; await new Promise(r => setTimeout(r, 14)); }
+  ans.textContent = sc.a;
+  bot.insertAdjacentHTML('beforeend',
+    `<div class="srcs">${sc.src.map(s => `<span>${esc(s)}</span>`).join('')}</div><p class="evalok">✓ passed evaluation harness · ${(total / 1000).toFixed(1)} s</p>`);
+  msgs.scrollTop = msgs.scrollHeight;
+  $$('.ag-n.now', agGraph).forEach(n => n.classList.remove('now'));
+  $$('button', asks).forEach(b => { b.disabled = false; });
+  replayBtn.disabled = false;
+  agentBusy = false;
+}
+asks.addEventListener('click', e => { const b = e.target.closest('button'); if (b) askAgent(+b.dataset.i); });
+// ▶ replays the current question (or the first one if none picked yet)
+replayBtn.addEventListener('click', () => askAgent(lastAsked));
+// play the first question once, the first time the section scrolls into view
+const agentIO = new IntersectionObserver(es => {
+  if (es[0].isIntersecting) { agentIO.disconnect(); if (!RM) setTimeout(() => askAgent(0), 400); }
+}, { threshold: .5 });
+agentIO.observe($('.agent'));
+
 /* ---------- experience ---------- */
 const jobs = {
   alb: { co: 'Albertsons Companies, Inc. (Retail GCC)', role: 'Advanced Data Engineer', when: 'Oct 2025 – Present', pts: ['Architected <strong>Merch360</strong> on BigQuery with conceptual, logical and physical models at store × product × day grain across ~2,200 stores and 250K+ products', 'Cut Merch360 processing from <strong>5 hours to 30 minutes</strong> via partitioning, schema and query tuning', 'Built batch and streaming ETL/ELT on GCP with Python, Spark and SQL; orchestrated with Airflow (Cloud Composer)', 'Automated data quality monitoring and reconciliation across sales, cost and shrink', 'Developed 4-week ML sales and margin forecasts with margin-at-risk alerts', 'Piloted <strong>Store Intelligence</strong>, a GenAI analytics platform (LangGraph on GKE, RAG, Portkey, LangSmith)', 'GitHub Actions CI/CD; Agile with Jira and Confluence'] },
@@ -396,7 +534,7 @@ $$('.reveal').forEach(el => rev.observe(el));
 /* ---------- keyboard shortcuts ---------- */
 const dlg = $('#keys');
 $('#keysBtn').addEventListener('click', () => dlg.showModal());
-const ORDER = ['top', 'pipeline', 'warehouse', 'experience', 'stack', 'more', 'contact'];
+const ORDER = ['top', 'pipeline', 'warehouse', 'agent', 'experience', 'stack', 'more', 'contact'];
 const behavior = RM ? 'auto' : 'smooth';
 function go(id) {
   if (id === 'top') scrollTo({ top: 0, behavior });
@@ -414,7 +552,7 @@ addEventListener('keydown', e => {
   const k = e.key;
   if (k === '/') { e.preventDefault(); qIn.focus({ preventScroll: true }); $('#console').scrollIntoView({ behavior, block: 'center' }); }
   else if (k === '?') { e.preventDefault(); dlg.showModal(); }
-  else if (/^[1-6]$/.test(k)) go(ORDER[+k]);
+  else if (/^[1-7]$/.test(k)) go(ORDER[+k]);
   else if (k === '0') go('top');
   else if (k === 'j' || k === 'J') go(ORDER[Math.min(ORDER.length - 1, currentIdx() + 1)]);
   else if (k === 'k' || k === 'K') go(ORDER[Math.max(0, currentIdx() - 1)]);
